@@ -11,7 +11,6 @@ import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk, messagebox, filedialog
 
-# Pillow varsa hər formatı (JPG daxil) işləyirik, yoxdursa yalnız PNG/GIF.
 try:
     from PIL import Image, ImageTk
     PILLOW_VAR = True
@@ -83,9 +82,6 @@ def fontlari_qur():
     F_PLATE = (m, 34, "bold")
 
 
-# =============================================================================
-#  MƏNTİQ QATI  (main.py ilə eyni çəki alqoritmi)
-# =============================================================================
 def bos_log():
     return {
         "baxis": 0,
@@ -188,6 +184,12 @@ def agilli_test_yarat(baza, sual_sayi=10):
     return secilmis
 
 
+def acar_sirasi(acar):
+    """Açarı (bilet-sual) ədədi ardıcıllıqla çeşidləmək üçün köməkçi funksiya."""
+    b, s = map(int, acar.split("-"))
+    return (b, s)
+
+
 def acarlari_sec(baza, rejim, say):
     """Test rejiminə görə sual açarlarını qaytarır."""
     loglar = baza["loglar"]
@@ -195,9 +197,11 @@ def acarlari_sec(baza, rejim, say):
         return agilli_test_yarat(baza, say)
 
     if rejim == "sehvler":
+        # Yalnız səhv edilmiş sualları seçirik və bilet/sual nömrəsinə görə ardıcıl sıralayırıq
         havuz = [a for a, i in loglar.items() if i["sehv"] > 0]
-        havuz.sort(key=lambda a: baza["cekiler"].get(a, 1.0), reverse=True)
-        havuz = havuz[:max(say * 3, say)]
+        havuz.sort(key=acar_sirasi)
+        return havuz[:say]
+
     elif rejim == "islenmemis":
         havuz = [a for a, i in loglar.items() if i["baxis"] == 0]
     elif rejim == "nisanlar":
@@ -207,7 +211,6 @@ def acarlari_sec(baza, rejim, say):
 
     random.shuffle(havuz)
     return havuz[:say]
-
 
 def umumi_statistika(baza):
     """duz/sehv — bütün cavabların cəmi; son_* — hər sualın yalnız son cavabı."""
@@ -1375,7 +1378,7 @@ class Tetbiq(tk.Tk):
 
     def sehvleri_tekrarla(self):
         acarlar = list(dict.fromkeys(self.sehv_acarlar))
-        random.shuffle(acarlar)
+        acarlar.sort(key=acar_sirasi)  # random.shuffle(acarlar) yerinə sıra ilə düzürük
         self.test_basla(acarlar, "Səhvlərin təkrarı", kecid_serbest=True)
 
     # -------------------------------------------------------------- BİLETLƏR
